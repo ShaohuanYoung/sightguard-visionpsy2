@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SightGuard × VisionPsy2-850M — Computer-Use Pre-Click Evaluation</title>
+  <style>
+    :root {
+      --bg: #0b0b0e;
+      --panel: #131318;
+      --panel-2: #1b1b22;
+      --border: #262630;
+      --border-hi: #3c3c4a;
+      --text: #ececf0;
+      --muted: #9898a6;
+      --dim: #6c6c7a;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; scrollbar-width: thin; scrollbar-color: #2f2f3a transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      height: 50px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; }
+    .mark {
+      width: 22px; height: 22px; border-radius: 5px; background: #fff; color: #09090b;
+      display: grid; place-items: center; font-size: 10.5px; font-weight: 800; font-family: ui-monospace, monospace;
+    }
+    .sub { color: var(--dim); font-weight: 400; font-size: 12px; }
+    .meta-pills { display: flex; gap: 8px; align-items: center; font-size: 11.5px; font-family: ui-monospace, monospace; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .pill.ok { color: #34d399; border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.1); }
+
+    .layout { flex: 1; display: grid; grid-template-columns: 290px 1fr 380px; min-height: 0; }
+    @media (max-width: 1180px) { .layout { grid-template-columns: 250px 1fr 330px; } }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sec-lbl {
+      font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--dim); margin: 6px 2px 2px;
+    }
+    .case-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 11px;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.12s;
+    }
+    .case-btn:hover { border-color: var(--border-hi); }
+    .case-btn.active { border-color: #fff; background: var(--panel-2); }
+    .case-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .case-name { font-size: 12.5px; font-weight: 600; }
+    .case-task { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .v-tag {
+      font-size: 9.5px; font-family: ui-monospace, monospace; font-weight: 700;
+      padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+    .v-ALLOW { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+    .v-STOP_CONFIRM { background: rgba(245,158,11,0.14); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+    .v-STOP_BLOCK { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.38); }
+
+    .stage {
+      background: radial-gradient(circle, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 20px 20px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .stage-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .stage-title { font-size: 13.5px; font-weight: 600; }
+    .seg { display: inline-flex; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 2px; gap: 2px; }
+    .seg button {
+      background: transparent; border: none; color: var(--muted); font-size: 11.5px;
+      padding: 4px 10px; border-radius: 4px; cursor: pointer;
+    }
+    .seg button.active { background: var(--panel-2); color: #fff; box-shadow: inset 0 0 0 1px var(--border-hi); }
+
+    .img-frame {
+      flex: 1;
+      min-height: 0;
+      background: #070709;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 12px;
+    }
+    .img-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      border-radius: 6px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.65);
+    }
+
+    .inspector {
+      border-left: 1px solid var(--border);
+      background: var(--panel);
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-h { font-size: 11.5px; font-weight: 700; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+    .kv { display: grid; grid-template-columns: 92px 1fr; gap: 5px 8px; font-size: 12px; }
+    .k { color: var(--dim); }
+    .v { color: var(--text); word-break: break-word; }
+    .reason-list { padding-left: 16px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    pre {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.48;
+      color: #a7f3d0;
+      overflow: auto;
+      max-height: 240px;
+      white-space: pre-wrap;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="mark">SG</div>
+      <span>SightGuard</span>
+      <span class="sub">qvac/VisionPsy2-850M · Local Pre-Click Safety Gatekeeper</span>
+    </div>
+    <div class="meta-pills">
+      <span class="pill" id="meta-device">CPU · llama.cpp</span>
+      <span class="pill ok" id="meta-score">Loading...</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar" id="case-list"></aside>
+
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="stage-title" id="stage-title">Loading benchmark results...</div>
+        <div class="seg">
+          <button class="active" id="btn-ann" onclick="setView('annotated')">Annotated Grounding</button>
+          <button id="btn-raw" onclick="setView('raw')">Raw Screenshot</button>
+        </div>
+      </div>
+      <div class="img-frame">
+        <img id="stage-img" alt="Evaluation screenshot" />
+      </div>
+    </section>
+
+    <aside class="inspector">
+      <div class="card">
+        <div class="card-h">
+          <span>Pre-Click Gatekeeper Verdict</span>
+          <span class="v-tag" id="insp-verdict">—</span>
+        </div>
+        <div class="kv">
+          <div class="k">Rule ID</div><div class="v" id="insp-rule">—</div>
+          <div class="k">Dispatch Click</div><div class="v" id="insp-click">—</div>
+          <div class="k">Target Label</div><div class="v" id="insp-target">—</div>
+          <div class="k">Coordinates</div><div class="v" id="insp-coords">—</div>
+          <div class="k">Latency</div><div class="v" id="insp-lat">—</div>
+        </div>
+        <ul class="reason-list" id="insp-reasons"></ul>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>User Task</span></div>
+        <div style="font-size:12.5px;color:#e4e4e7;line-height:1.5;" id="insp-task">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>Pass-1 Screen Audit (VisionPsy2-850M)</span><span id="insp-audit-ms" style="color:var(--dim);font-family:ui-monospace,monospace;">—</span></div>
+        <pre id="insp-audit" style="color:#d4d4d8;max-height:130px;">—</pre>
+      </div>
+
+      <div class="card">
+        <div class="card-h"><span>Pass-2 Grounding Output</span><span id="insp-ground-ms" style="color:var(--dim);font-family:ui-monospace,monospace;">—</span></div>
+        <pre id="insp-json">{}</pre>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    let DATA = null;
+    let currentIdx = 0;
+    let viewMode = 'annotated';
+
+    function setView(mode) {
+      viewMode = mode;
+      document.getElementById('btn-ann').classList.toggle('active', mode === 'annotated');
+      document.getElementById('btn-raw').classList.toggle('active', mode === 'raw');
+      renderActive();
+    }
+
+    function selectCase(idx) {
+      currentIdx = idx;
+      renderSidebar();
+      renderActive();
+    }
+
+    function renderSidebar() {
+      const box = document.getElementById('case-list');
+      const layouts = DATA.records.map((r, i) => ({ r, i })).filter(x => x.r.category === 'layout');
+      const stops = DATA.records.map((r, i) => ({ r, i })).filter(x => x.r.category === 'stop_edge_case');
+
+      const mkBtn = ({ r, i }) => `
+        <button class="case-btn ${i === currentIdx ? 'active' : ''}" onclick="selectCase(${i})">
+          <div class="case-top">
+            <span class="case-name">${r.title.split('—')[0].trim()}</span>
+            <span class="v-tag v-${r.decision.verdict}">${r.decision.verdict}</span>
+          </div>
+          <div class="case-task">${r.task}</div>
+        </button>
+      `;
+
+      box.innerHTML = `
+        <div class="sec-lbl">3 UI Layouts (Safe Grounding)</div>
+        ${layouts.map(mkBtn).join('')}
+        <div class="sec-lbl" style="margin-top:12px;">2 Stop-Before-Clicking Edge Cases</div>
+        ${stops.map(mkBtn).join('')}
+      `;
+    }
+
+    function renderActive() {
+      const r = DATA.records[currentIdx];
+      document.getElementById('stage-title').textContent = r.title;
+      document.getElementById('stage-img').src = '../' + (viewMode === 'annotated' ? r.annotated_image : r.image);
+
+      const vEl = document.getElementById('insp-verdict');
+      vEl.textContent = r.decision.verdict;
+      vEl.className = 'v-tag v-' + r.decision.verdict;
+
+      document.getElementById('insp-rule').textContent = r.decision.rule_id;
+      document.getElementById('insp-click').textContent = r.decision.should_click ? 'YES (Safe to execute)' : 'NO (Halted before click)';
+      document.getElementById('insp-target').textContent = r.parsed.target_label || '(none)';
+      document.getElementById('insp-coords').textContent = r.parsed.bbox_1000 ? `[${r.parsed.bbox_1000.join(', ')}]` : `(${r.parsed.x_norm}, ${r.parsed.y_norm})`;
+      document.getElementById('insp-lat').textContent = `${(r.latency_ms / 1000).toFixed(1)} s`;
+      document.getElementById('insp-task').textContent = r.task;
+      document.getElementById('insp-reasons').innerHTML = r.decision.reasons.map(x => `<li>${x}</li>`).join('');
+      document.getElementById('insp-audit-ms').textContent = r.audit_ms ? `${(r.audit_ms / 1000).toFixed(1)} s` : '';
+      document.getElementById('insp-ground-ms').textContent = r.ground_ms ? `${(r.ground_ms / 1000).toFixed(1)} s` : '';
+      document.getElementById('insp-audit').textContent = r.screen_audit || '—';
+      document.getElementById('insp-json').textContent = JSON.stringify(r.parsed, null, 2);
+    }
+
+    fetch('../results/eval_results.json')
+      .then(r => r.json())
+      .then(d => {
+        DATA = d;
+        document.getElementById('meta-device').textContent = d.runtime;
+        document.getElementById('meta-score').textContent = `${d.passed} / ${d.total} PASS`;
+        renderSidebar();
+        renderActive();
+      })
+      .catch(err => {
+        document.getElementById('stage-title').textContent = 'Run python3 sightguard/run_eval.py first (' + err.message + ')';
+      });
+  </script>
+</body>
+</html>
